@@ -1,14 +1,14 @@
 import CoreGraphics
 import Foundation
 
-struct LayoutData: Codable {
+nonisolated(unsafe) struct LayoutData: Codable, Sendable {
     let name: String
     let windows: [WindowInfo]
     let dateCreated: Date
     var hotkey: HotkeyData?
 }
 
-struct HotkeyData: Codable {
+nonisolated(unsafe) struct HotkeyData: Codable, Sendable {
     let keyCode: UInt16
     let modifiers: UInt
     let keyString: String

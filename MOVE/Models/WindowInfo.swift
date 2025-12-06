@@ -1,7 +1,7 @@
 import CoreGraphics
 import Foundation
 
-struct WindowInfo: Codable {
+nonisolated(unsafe) struct WindowInfo: Codable, Sendable {
     let bundleIdentifier: String
     let windowTitle: String
     let frame: CGRect

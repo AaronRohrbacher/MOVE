@@ -6,9 +6,6 @@ enum WindowCapture {
         var windows: [WindowInfo] = []
         let myPID = getpid()
 
-        if !CGPreflightScreenCaptureAccess() {
-            CGRequestScreenCaptureAccess()
-        }
 
         guard let windowList = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] else {
             return []

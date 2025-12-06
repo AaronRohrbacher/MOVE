@@ -9,7 +9,6 @@ YA window manager for MacOS, inspired by annoyingly strict cutoff dates to pay f
 - Save window positions and sizes for all open applications
 - Applications holding a window position in a layout are automatically reopened.
 - Restore entire window layouts instantly (actually relatively slowly as it stands). Customize hotkeys (such as cmd + U) for on-the-fly layout restoration.
-- Optional desktop icon positions - keep files you need close for the task you're doing. (Not supported in MacOS 26, feature may go away).
 - Multiple saved layouts
 - Hotkey programming directly in the layout list.
 - Tiling solution. Move windows to a grid of 4, 8, or 12 (naming under reconsideration). Choose "Upper," "Middle," or "Lower" to allow only one row (divided by the number of tiles selected - needs some TLC here, but it's working well. Next on my list.)
@@ -34,11 +33,9 @@ Coming Soon to the Mac App Store, in the Releases section here, or grab the sour
 ## Usage
 
 1. Grant Accessibility permissions when prompted
-2. Arrange your windows and optionally desktop icons as desired
+2. Arrange your windows as desired
 3. Click "Save Layout" and give it a name
-4. Optionally include desktop icons with the checkbox.
-4. Grant some more permissions for Screen Recording (when icons are included).
-5. Restore your layout anytime by selecting it from the list. If desktop icons were included, they'll automatically MOVE! (Daah! He said it!)
+4. Restore your layout anytime by selecting it from the list
 
 ## Who the F&@# are you!?
 I'm Aaron Rohrbacher. Hi there. I'm a principal-level DevOps and full-stack software engineer, specializing in digging applications out of the weirdest, most deprecated, unreadable, and seemingly impossible trenches you'll ever come across. I didn't necessarily pick that path myself - I provided one too many creative solutions to bring GOOD CODE that has simply been (often criminally and offensively) neglected back to life. It's provided me a career that I truly love... once I figure it out, anyway. I thrive on collaboration and community learning. I get weird and likely unhealthy thrills out of making old code, frameworks, etc. work in new language-agnostic ways. I also play the saxophone. Good day, then.
