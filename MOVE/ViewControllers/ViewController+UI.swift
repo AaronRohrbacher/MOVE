@@ -107,6 +107,20 @@ extension ViewController {
         let options = [kAXTrustedCheckOptionPrompt.takeRetainedValue() as String: promptValue] as CFDictionary
         return AXIsProcessTrustedWithOptions(options)
     }
+    
+    func requestAccessibilityPermissionsIfNeeded() {
+        let checkOptions = [kAXTrustedCheckOptionPrompt.takeRetainedValue() as String: false] as CFDictionary
+        if AXIsProcessTrustedWithOptions(checkOptions) {
+            return
+        }
+        
+        let promptOptions = [kAXTrustedCheckOptionPrompt.takeRetainedValue() as String: true] as CFDictionary
+        _ = AXIsProcessTrustedWithOptions(promptOptions)
+        
+        let systemWideElement = AXUIElementCreateSystemWide()
+        var focusedApp: CFTypeRef?
+        _ = AXUIElementCopyAttributeValue(systemWideElement, kAXFocusedApplicationAttribute as CFString, &focusedApp)
+    }
 }
 
 

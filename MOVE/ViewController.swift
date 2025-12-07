@@ -77,6 +77,13 @@ class ViewController: NSViewController {
             window.restorationClass = nil
             window.isRestorable = false
         }
+        
+        checkAccessibilityOnLaunch()
+    }
+    
+    private func checkAccessibilityOnLaunch() {
+        let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
+        _ = AXIsProcessTrustedWithOptions(options)
     }
     
     private func registerTableCellViews() {
@@ -395,6 +402,16 @@ class ViewController: NSViewController {
     }
 
     func restoreLayout(_ layout: LayoutData) {
+        NSApp.activate(ignoringOtherApps: true)
+        if let window = view.window {
+            window.makeKeyAndOrderFront(nil)
+        }
+        
+        let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
+        if !AXIsProcessTrustedWithOptions(options) {
+            return
+        }
+        
         showLoadingOverlay()
         let runningApps = NSWorkspace.shared.runningApplications
         let runningBundleIds = Set(runningApps.compactMap { $0.bundleIdentifier })
@@ -420,6 +437,11 @@ class ViewController: NSViewController {
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { [weak self] in
             guard let self = self else { return }
+            NSApp.activate(ignoringOtherApps: true)
+            if let window = self.view.window {
+                window.makeKeyAndOrderFront(nil)
+            }
+            
             for window in layout.windows {
                 self.restoreWindow(window)
             }
@@ -434,7 +456,12 @@ class ViewController: NSViewController {
         }), app.processIdentifier != getpid() else { return }
 
         let appElement = AXUIElementCreateApplication(app.processIdentifier)
-        _ = !savedWindow.windowTitle.isEmpty && moveWindowByTitle(appElement: appElement, title: savedWindow.windowTitle, to: savedWindow.frame) || moveFirstWindow(of: appElement, to: savedWindow.frame)
+        
+        if !savedWindow.windowTitle.isEmpty {
+            _ = moveWindowByTitle(appElement: appElement, title: savedWindow.windowTitle, to: savedWindow.frame) || moveFirstWindow(of: appElement, to: savedWindow.frame)
+        } else {
+            _ = moveFirstWindow(of: appElement, to: savedWindow.frame)
+        }
     }
 
     private func moveWindowByTitle(appElement: AXUIElement, title: String, to frame: CGRect) -> Bool {

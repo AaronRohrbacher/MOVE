@@ -137,6 +137,12 @@ extension ViewController: NSTableViewDelegate {
 
     func applyLayoutAtIndex(at index: Int) {
         guard index >= 0 && index < savedLayouts.count else { return }
+        
+        NSApp.activate(ignoringOtherApps: true)
+        if let window = view.window {
+            window.makeKeyAndOrderFront(nil)
+        }
+        
         let layout = savedLayouts[index]
         restoreLayout(layout)
     }

@@ -6,15 +6,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func applicationWillFinishLaunching(_ notification: Notification) {
         UserDefaults.standard.set(false, forKey: "NSQuitAlwaysKeepsWindows")
         UserDefaults.standard.synchronize()
-        
-        if let persistentUIManager = NSApplication.shared.value(forKey: "persistentUIManager") as? NSObject {
-            persistentUIManager.perform(Selector(("setEnabled:")), with: false)
-        }
     }
     
     func applicationDidFinishLaunching(_ aNotification: Notification) {
-        print("AppDelegate: applicationDidFinishLaunching called")
-        
         if ProcessInfo.processInfo.arguments.contains("--clear-user-defaults") {
             UserDefaults.standard.removeObject(forKey: "SavedLayouts")
             UserDefaults.standard.synchronize()
@@ -24,9 +18,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             }
             UserDefaults.standard.synchronize()
         }
-        
-        print("AppDelegate: Requesting accessibility permissions...")
-        requestAccessibilityPermissions()
         
         DispatchQueue.main.async {
             for window in NSApplication.shared.windows {
@@ -38,29 +29,16 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
             if let window = NSApplication.shared.windows.first {
-                print("AppDelegate: Configuring existing window")
                 window.restorationClass = nil
                 window.isRestorable = false
                 window.delegate = self
                 window.makeKeyAndOrderFront(nil)
                 NSApp.activate(ignoringOtherApps: true)
-            } else {
-                print("AppDelegate: No windows found")
             }
             self.setupWindowMenu()
         }
-        
-        print("AppDelegate: applicationDidFinishLaunching completed")
     }
     
-    private func requestAccessibilityPermissions() {
-        let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
-        let trusted = AXIsProcessTrustedWithOptions(options)
-        
-        if !trusted {
-            print("Please enable accessibility permissions in System Settings")
-        }
-    }
 
     func applicationWillTerminate(_ aNotification: Notification) {
     }
@@ -88,7 +66,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     
     func applicationDidBecomeActive(_ notification: Notification) {
         if let window = NSApplication.shared.windows.first, !window.isVisible {
-            print("AppDelegate: Window not visible, showing it")
             window.makeKeyAndOrderFront(nil)
         }
     }
@@ -130,7 +107,5 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             NSApp.activate(ignoringOtherApps: true)
         }
     }
-    
-    // MARK: - NSWindowDelegate
 }
 

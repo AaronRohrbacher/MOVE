@@ -20,10 +20,7 @@ class HotkeyManager {
     func registerHotkey(_ hotkey: HotkeyData, forLayoutIndex index: Int, handler: @escaping () -> Void) {
         let key = hotkeyKey(hotkey)
 
-        print("HotkeyManager: Registering hotkey - keyCode: \(hotkey.keyCode), modifiers: \(hotkey.modifiers), key: \(key), layoutIndex: \(index)")
-
         if let existingKey = layoutIndices.first(where: { $0.value == index })?.key {
-            print("HotkeyManager: Removing existing hotkey for layout \(index): \(existingKey)")
             hotkeyHandlers.removeValue(forKey: existingKey)
             layoutIndices.removeValue(forKey: existingKey)
         }
@@ -31,8 +28,6 @@ class HotkeyManager {
         hotkeyHandlers[key] = handler
         layoutIndices[key] = index
         startMonitoring()
-
-        print("HotkeyManager: Registration complete. Total handlers: \(hotkeyHandlers.count)")
     }
     
     func unregisterHotkey(_ hotkey: HotkeyData) {
@@ -67,23 +62,18 @@ class HotkeyManager {
     private func startMonitoring() {
         guard globalMonitor == nil && localMonitor == nil else { return }
 
-        let hasAccessibility = AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: false] as CFDictionary)
-        print("HotkeyManager: Accessibility permissions: \(hasAccessibility ? "GRANTED" : "DENIED")")
+        let hasAccessibility = AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeRetainedValue() as String: false] as CFDictionary)
 
         if hasAccessibility {
             globalMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.keyDown, .flagsChanged]) { [weak self] event in
                 self?.handleEvent(event)
             }
-            print("HotkeyManager: Global monitor started")
-        } else {
-            print("HotkeyManager: Global monitor NOT started - no accessibility permissions")
         }
 
         localMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .flagsChanged]) { [weak self] event in
             self?.handleEvent(event)
             return event
         }
-        print("HotkeyManager: Local monitor started")
     }
 
     private func stopMonitoring() {
@@ -104,18 +94,11 @@ class HotkeyManager {
 
         let key = "\(keyCode)_\(normalizedModifiers)"
 
-        print("HotkeyManager: Event type: \(event.type.rawValue), keyCode: \(keyCode), modifiers: \(String(format: "0x%X", modifiers.rawValue)), normalized: \(String(format: "0x%X", normalizedModifiers)), key: \(key)")
-
         if event.type == .keyDown {
-            print("HotkeyManager: Registered handlers: \(Array(hotkeyHandlers.keys))")
-
             if let handler = hotkeyHandlers[key] {
-                print("HotkeyManager: Found handler for key: \(key) - triggering!")
                 DispatchQueue.main.async {
                     handler()
                 }
-            } else {
-                print("HotkeyManager: No handler found for key: \(key)")
             }
         }
     }

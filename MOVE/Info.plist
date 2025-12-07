@@ -30,6 +30,8 @@
 	<string>NSApplication</string>
 	<key>NSAccessibilityUsageDescription</key>
 	<string>MOVE needs Accessibility permission to control and restore window positions.</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>MOVE needs to control other applications to move and resize their windows.</string>
 	<key>NSQuitAlwaysKeepsWindows</key>
 	<false/>
 	<key>LSUIElement</key>
