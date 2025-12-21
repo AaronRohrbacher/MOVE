@@ -5,10 +5,21 @@ import ServiceManagement
 @main
 class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var isSystemShuttingDown = false
+    private var isLoginItemLaunch = false
     
     func applicationWillFinishLaunching(_ notification: Notification) {
         UserDefaults.standard.set(false, forKey: "NSQuitAlwaysKeepsWindows")
         UserDefaults.standard.synchronize()
+        
+        // Detect login item launch: system just booted AND user has "start on login" enabled
+        let systemUptime = ProcessInfo.processInfo.systemUptime
+        let startOnLogin = UserDefaults.standard.bool(forKey: "StartOnLogin")
+        isLoginItemLaunch = startOnLogin && systemUptime < 120
+        
+        // If login item launch, set to accessory mode BEFORE window appears
+        if isLoginItemLaunch {
+            NSApp.setActivationPolicy(.accessory)
+        }
         
         NSWorkspace.shared.notificationCenter.addObserver(
             self,
@@ -33,24 +44,28 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             UserDefaults.standard.synchronize()
         }
         
-        DispatchQueue.main.async {
+        for window in NSApplication.shared.windows {
+            window.restorationClass = nil
+            window.isRestorable = false
+            window.delegate = self
+        }
+        
+        if isLoginItemLaunch {
+            // Login item launch: hide window immediately, stay in background
             for window in NSApplication.shared.windows {
-                window.restorationClass = nil
-                window.isRestorable = false
-                window.delegate = self
+                window.orderOut(nil)
+            }
+            BackgroundModeManager.shared.setMainWindowVisible(false)
+        } else {
+            // Explicit launch: show window
+            if let window = NSApplication.shared.windows.first {
+                window.makeKeyAndOrderFront(nil)
+                NSApp.activate(ignoringOtherApps: true)
+                BackgroundModeManager.shared.setMainWindowVisible(true)
             }
         }
         
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-            if let window = NSApplication.shared.windows.first {
-                window.restorationClass = nil
-                window.isRestorable = false
-                window.delegate = self
-                window.makeKeyAndOrderFront(nil)
-                NSApp.activate(ignoringOtherApps: true)
-            }
-            self.setupWindowMenu()
-        }
+        setupWindowMenu()
     }
     
 
