@@ -6,7 +6,7 @@ class HotkeyManager {
     private var globalMonitor: Any?
     private var localMonitor: Any?
     private var hotkeyHandlers: [String: () -> Void] = [:]
-    private var layoutIndices: [String: Int] = [:] // Track which layout index uses which hotkey
+    private var layoutIndices: [String: Int] = [:]
 
     private init() {}
 

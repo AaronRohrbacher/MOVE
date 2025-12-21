@@ -6,10 +6,11 @@ enum WindowCapture {
         var windows: [WindowInfo] = []
         let myPID = getpid()
 
-
         guard let windowList = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] else {
             return []
         }
+
+        var windowIndexCounters: [String: Int] = [:]
 
         for windowDict in windowList {
             guard
@@ -43,23 +44,24 @@ enum WindowCapture {
             let frame = CGRect(x: x, y: y, width: width, height: height)
             let displayTitle = windowTitle.isEmpty ? ownerName : windowTitle
 
+            let groupKey = "\(bundleId)|\(displayTitle)"
+            let windowIndex = windowIndexCounters[groupKey] ?? 0
+            windowIndexCounters[groupKey] = windowIndex + 1
+
             windows.append(WindowInfo(
                 bundleIdentifier: bundleId,
                 windowTitle: displayTitle,
                 frame: frame,
                 isMinimized: isMinimized,
                 isHidden: isHidden,
-                windowNumber: windowNumber
+                windowNumber: windowNumber,
+                windowIndex: windowIndex
             ))
         }
 
         return windows
     }
 }
-
-
-
-
 
 
 

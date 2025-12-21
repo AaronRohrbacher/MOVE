@@ -50,17 +50,13 @@ class ViewController: NSViewController {
         }
 
         loadSavedLayouts()
-
-        if savedLayouts.isEmpty {
-            let testLayout = LayoutData(
-                name: "Test Layout",
-                windows: [WindowInfo(bundleIdentifier: "test", windowTitle: "Test Window", frame: NSRect(x: 100, y: 100, width: 800, height: 600), isMinimized: false, isHidden: false, windowNumber: 1)],
-                dateCreated: Date()
-            )
-            savedLayouts.append(testLayout)
+        
+        let testLayoutName = "🖥️ This is a very long layout name that should not be cut off on the left and should expand to fill available space"
+        if savedLayouts.contains(where: { $0.name == testLayoutName }) {
+            savedLayouts.removeAll { $0.name == testLayoutName }
             LayoutPersistence.saveLayouts(savedLayouts)
         }
-
+        
         setupUI()
         registerTableCellViews()
         layoutsTableView?.reloadData()
@@ -254,7 +250,7 @@ class ViewController: NSViewController {
     func setupBlurbTextField() {
         guard let textField = blurbTextField else { return }
         
-        let titleText = "Macintosh Orchestrator of Visual Ease v0.1"
+        let titleText = "Macintosh Orchestrator of Visual Ease v0.3"
         let subtitleText = "Free (as in freedom) and open source."
         let urlString = "https://github.com/AaronRohrbacher/MOVE"
         let fullText = "\(titleText)\n\(subtitleText) \(urlString)"
@@ -360,6 +356,8 @@ class ViewController: NSViewController {
             return []
         }
 
+        var windowIndexCounters: [String: Int] = [:]
+
         for windowDict in windowList {
             guard
                 let pid = windowDict[kCGWindowOwnerPID as String] as? pid_t,
@@ -388,23 +386,30 @@ class ViewController: NSViewController {
 
             let displayTitle = windowTitle.isEmpty ? ownerName : windowTitle
 
+            let groupKey = "\(bundleId)|\(displayTitle)"
+            let windowIndex = windowIndexCounters[groupKey] ?? 0
+            windowIndexCounters[groupKey] = windowIndex + 1
+
             windows.append(WindowInfo(
                 bundleIdentifier: bundleId,
                 windowTitle: displayTitle,
                 frame: frame,
                 isMinimized: isMinimized,
                 isHidden: isHidden,
-                windowNumber: windowNumber
+                windowNumber: windowNumber,
+                windowIndex: windowIndex
             ))
         }
 
         return windows
     }
 
-    func restoreLayout(_ layout: LayoutData) {
-        NSApp.activate(ignoringOtherApps: true)
-        if let window = view.window {
-            window.makeKeyAndOrderFront(nil)
+    func restoreLayout(_ layout: LayoutData, showWindow: Bool = true) {
+        if showWindow {
+            NSApp.activate(ignoringOtherApps: true)
+            if let window = view.window {
+                window.makeKeyAndOrderFront(nil)
+            }
         }
         
         let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
@@ -437,91 +442,232 @@ class ViewController: NSViewController {
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { [weak self] in
             guard let self = self else { return }
-            NSApp.activate(ignoringOtherApps: true)
-            if let window = self.view.window {
-                window.makeKeyAndOrderFront(nil)
+            if showWindow {
+                NSApp.activate(ignoringOtherApps: true)
+                if let window = self.view.window {
+                    window.makeKeyAndOrderFront(nil)
+                }
             }
             
+            var windowsByApp: [String: [WindowInfo]] = [:]
             for window in layout.windows {
-                self.restoreWindow(window)
+                windowsByApp[window.bundleIdentifier, default: []].append(window)
             }
             
-            self.hideLoadingOverlay()
+            for (bundleId, savedWindows) in windowsByApp {
+                self.ensureWindowCount(bundleId: bundleId, needed: savedWindows.count)
+            }
+            
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                for (bundleId, savedWindows) in windowsByApp {
+                    self.restoreWindowsForApp(bundleId: bundleId, savedWindows: savedWindows)
+                }
+                
+                self.hideLoadingOverlay()
+            }
         }
     }
-
-    private func restoreWindow(_ savedWindow: WindowInfo) {
+    
+    private func ensureWindowCount(bundleId: String, needed: Int) {
         guard let app = NSWorkspace.shared.runningApplications.first(where: {
-            $0.bundleIdentifier == savedWindow.bundleIdentifier || $0.localizedName == savedWindow.bundleIdentifier
-        }), app.processIdentifier != getpid() else { return }
-
+            $0.bundleIdentifier == bundleId || $0.localizedName == bundleId
+        }), app.processIdentifier != getpid() else {
+            return
+        }
+        
         let appElement = AXUIElementCreateApplication(app.processIdentifier)
         
-        if !savedWindow.windowTitle.isEmpty {
-            _ = moveWindowByTitle(appElement: appElement, title: savedWindow.windowTitle, to: savedWindow.frame) || moveFirstWindow(of: appElement, to: savedWindow.frame)
-        } else {
-            _ = moveFirstWindow(of: appElement, to: savedWindow.frame)
+        var windowsRef: CFTypeRef?
+        var currentCount = 0
+        if AXUIElementCopyAttributeValue(appElement, kAXWindowsAttribute as CFString, &windowsRef) == .success,
+           let windows = windowsRef as? [AXUIElement] {
+            for window in windows {
+                var positionRef: CFTypeRef?
+                if AXUIElementCopyAttributeValue(window, kAXPositionAttribute as CFString, &positionRef) == .success {
+                    currentCount += 1
+                }
+            }
+        }
+        
+        let windowsToCreate = needed - currentCount
+        guard windowsToCreate > 0 else { return }
+        
+        app.activate(options: [])
+        Thread.sleep(forTimeInterval: 0.2)
+        
+        for _ in 0..<windowsToCreate {
+            if !triggerNewWindowMenuItem(appElement: appElement) {
+                simulateCommandN()
+            }
+            Thread.sleep(forTimeInterval: 0.3)
         }
     }
-
-    private func moveWindowByTitle(appElement: AXUIElement, title: String, to frame: CGRect) -> Bool {
-        var windowsRef: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(appElement, kAXWindowsAttribute as CFString, &windowsRef) == .success,
-              let windows = windowsRef as? [AXUIElement]
-        else {
+    
+    private func triggerNewWindowMenuItem(appElement: AXUIElement) -> Bool {
+        var menuBarRef: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(appElement, kAXMenuBarAttribute as CFString, &menuBarRef) == .success,
+              let menuBar = menuBarRef else {
             return false
         }
-
-        for window in windows {
+        
+        var menuBarItemsRef: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(menuBar as! AXUIElement, kAXChildrenAttribute as CFString, &menuBarItemsRef) == .success,
+              let menuBarItems = menuBarItemsRef as? [AXUIElement] else {
+            return false
+        }
+        
+        for menuBarItem in menuBarItems {
             var titleRef: CFTypeRef?
-            if AXUIElementCopyAttributeValue(window, kAXTitleAttribute as CFString, &titleRef) == .success,
-               let windowTitle = titleRef as? String,
-               windowTitle == title {
-                return setWindowFrame(window, frame: frame)
+            if AXUIElementCopyAttributeValue(menuBarItem, kAXTitleAttribute as CFString, &titleRef) == .success,
+               let title = titleRef as? String,
+               title == "File" {
+                AXUIElementPerformAction(menuBarItem, kAXPressAction as CFString)
+                Thread.sleep(forTimeInterval: 0.1)
+                
+                var menuRef: CFTypeRef?
+                guard AXUIElementCopyAttributeValue(menuBarItem, kAXChildrenAttribute as CFString, &menuRef) == .success,
+                      let menus = menuRef as? [AXUIElement],
+                      let menu = menus.first else {
+                    continue
+                }
+                
+                var menuItemsRef: CFTypeRef?
+                guard AXUIElementCopyAttributeValue(menu, kAXChildrenAttribute as CFString, &menuItemsRef) == .success,
+                      let menuItems = menuItemsRef as? [AXUIElement] else {
+                    continue
+                }
+                
+                let newWindowTitles = ["New Window", "New Finder Window", "New Tab", "New"]
+                for menuItem in menuItems {
+                    var itemTitleRef: CFTypeRef?
+                    if AXUIElementCopyAttributeValue(menuItem, kAXTitleAttribute as CFString, &itemTitleRef) == .success,
+                       let itemTitle = itemTitleRef as? String {
+                        
+                        for targetTitle in newWindowTitles {
+                            if itemTitle.lowercased().contains(targetTitle.lowercased()) {
+                                AXUIElementPerformAction(menuItem, kAXPressAction as CFString)
+                                return true
+                            }
+                        }
+                    }
+                }
+                
+                AXUIElementPerformAction(menuBarItem, kAXPressAction as CFString)
             }
         }
-
-        for window in windows {
-            var titleRef: CFTypeRef?
-            if AXUIElementCopyAttributeValue(window, kAXTitleAttribute as CFString, &titleRef) == .success,
-               let windowTitle = titleRef as? String,
-               windowTitle.lowercased().contains(title.lowercased()) ||
-               title.lowercased().contains(windowTitle.lowercased()) {
-                return setWindowFrame(window, frame: frame)
-            }
-        }
-
+        
         return false
     }
-
-    private func moveFirstWindow(of appElement: AXUIElement, to frame: CGRect) -> Bool {
-        var mainWindowRef: CFTypeRef?
-        if AXUIElementCopyAttributeValue(appElement, kAXMainWindowAttribute as CFString, &mainWindowRef) == .success,
-           let mainWindow = mainWindowRef as! AXUIElement? {
-            if setWindowFrame(mainWindow, frame: frame) {
-                return true
-            }
+    
+    private func simulateCommandN() {
+        let source = CGEventSource(stateID: .hidSystemState)
+        
+        if let keyDown = CGEvent(keyboardEventSource: source, virtualKey: 0x2D, keyDown: true) {
+            keyDown.flags = .maskCommand
+            keyDown.post(tap: .cghidEventTap)
         }
-
-        var focusedWindowRef: CFTypeRef?
-        if AXUIElementCopyAttributeValue(appElement, kAXFocusedWindowAttribute as CFString, &focusedWindowRef) == .success,
-           let focusedWindow = focusedWindowRef as! AXUIElement? {
-            if setWindowFrame(focusedWindow, frame: frame) {
-                return true
-            }
+        
+        if let keyUp = CGEvent(keyboardEventSource: source, virtualKey: 0x2D, keyDown: false) {
+            keyUp.flags = .maskCommand
+            keyUp.post(tap: .cghidEventTap)
         }
-
+    }
+    
+    private func restoreWindowsForApp(bundleId: String, savedWindows: [WindowInfo]) {
+        guard let app = NSWorkspace.shared.runningApplications.first(where: {
+            $0.bundleIdentifier == bundleId || $0.localizedName == bundleId
+        }), app.processIdentifier != getpid() else {
+            return
+        }
+        
+        let appElement = AXUIElementCreateApplication(app.processIdentifier)
+        
         var windowsRef: CFTypeRef?
-        if AXUIElementCopyAttributeValue(appElement, kAXWindowsAttribute as CFString, &windowsRef) == .success,
-           let windows = windowsRef as? [AXUIElement],
-           !windows.isEmpty {
-            return setWindowFrame(windows[0], frame: frame)
+        guard AXUIElementCopyAttributeValue(appElement, kAXWindowsAttribute as CFString, &windowsRef) == .success,
+              let currentWindows = windowsRef as? [AXUIElement], !currentWindows.isEmpty else {
+            return
         }
-
-        return false
+        
+        struct CurrentWindowInfo {
+            let element: AXUIElement
+            let title: String
+            let position: CGPoint
+            let size: CGSize
+        }
+        
+        var currentWindowInfos: [CurrentWindowInfo] = []
+        for window in currentWindows {
+            var titleRef: CFTypeRef?
+            var positionRef: CFTypeRef?
+            var sizeRef: CFTypeRef?
+            
+            let title: String
+            if AXUIElementCopyAttributeValue(window, kAXTitleAttribute as CFString, &titleRef) == .success,
+               let t = titleRef as? String {
+                title = t
+            } else {
+                title = ""
+            }
+            
+            guard AXUIElementCopyAttributeValue(window, kAXPositionAttribute as CFString, &positionRef) == .success,
+                  AXUIElementCopyAttributeValue(window, kAXSizeAttribute as CFString, &sizeRef) == .success,
+                  let positionValue = positionRef,
+                  let sizeValue = sizeRef else {
+                continue
+            }
+            
+            var position = CGPoint.zero
+            var size = CGSize.zero
+            guard AXValueGetValue(positionValue as! AXValue, .cgPoint, &position),
+                  AXValueGetValue(sizeValue as! AXValue, .cgSize, &size) else {
+                continue
+            }
+            
+            currentWindowInfos.append(CurrentWindowInfo(element: window, title: title, position: position, size: size))
+        }
+        
+        guard !currentWindowInfos.isEmpty else { return }
+        
+        var usedIndices: Set<Int> = []
+        
+        for savedWindow in savedWindows {
+            var bestMatch: (index: Int, score: Double)?
+            
+            for (index, current) in currentWindowInfos.enumerated() {
+                if usedIndices.contains(index) { continue }
+                
+                let posDistance = sqrt(pow(current.position.x - savedWindow.frame.origin.x, 2) +
+                                       pow(current.position.y - savedWindow.frame.origin.y, 2))
+                let sizeDistance = sqrt(pow(current.size.width - savedWindow.frame.width, 2) +
+                                        pow(current.size.height - savedWindow.frame.height, 2))
+                let positionScore = 1.0 / (1.0 + (posDistance + sizeDistance) / 200.0)
+                
+                var titleScore = 0.0
+                if current.title == savedWindow.windowTitle {
+                    titleScore = 1.0
+                } else if !current.title.isEmpty && !savedWindow.windowTitle.isEmpty {
+                    if current.title.lowercased().contains(savedWindow.windowTitle.lowercased()) ||
+                       savedWindow.windowTitle.lowercased().contains(current.title.lowercased()) {
+                        titleScore = 0.5
+                    }
+                }
+                
+                let combinedScore = positionScore * 0.7 + titleScore * 0.3
+                
+                if bestMatch == nil || combinedScore > bestMatch!.score {
+                    bestMatch = (index, combinedScore)
+                }
+            }
+            
+            if let match = bestMatch {
+                usedIndices.insert(match.index)
+                let windowToMove = currentWindowInfos[match.index].element
+                _ = setWindowFrame(windowToMove, frame: savedWindow.frame)
+            }
+        }
     }
 
-    private func setWindowFrame(_ window: AXUIElement, frame: CGRect) -> Bool {
+    private func setWindowFrame(_ window: AXUIElement, frame: CGRect, raiseWindow: Bool = true) -> Bool {
         var positionSettable: DarwinBoolean = false
         var sizeSettable: DarwinBoolean = false
         AXUIElementIsAttributeSettable(window, kAXPositionAttribute as CFString, &positionSettable)
@@ -538,6 +684,10 @@ class ViewController: NSViewController {
         guard let sizeValue = AXValueCreate(.cgSize, &size),
               AXUIElementSetAttributeValue(window, kAXSizeAttribute as CFString, sizeValue) == .success else {
             return false
+        }
+
+        if raiseWindow {
+            AXUIElementPerformAction(window, kAXRaiseAction as CFString)
         }
 
         return true

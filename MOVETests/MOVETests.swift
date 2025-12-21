@@ -688,4 +688,71 @@ final class MOVETests: XCTestCase {
                           "Window bundleIdentifier is required for restoreWindow to work")
         }
     }
+    
+    func testSetHotkeyMethod() throws {
+        let layout = LayoutData(
+            name: "Hotkey Method Test",
+            windows: [],
+            dateCreated: Date()
+        )
+        viewController.savedLayouts = [layout]
+        viewController.saveLayouts()
+        
+        XCTAssertNil(viewController.savedLayouts[0].hotkey, "Hotkey should be nil initially")
+        
+        let hotkey = HotkeyData(keyCode: 12, modifiers: 0x100000, keyString: "⌘Q")
+        viewController.setHotkey(hotkey, forLayoutAt: 0)
+        
+        XCTAssertNotNil(viewController.savedLayouts[0].hotkey, "Hotkey should be set")
+        XCTAssertEqual(viewController.savedLayouts[0].hotkey?.keyString, "⌘Q", "Hotkey string should match")
+        XCTAssertEqual(viewController.savedLayouts[0].hotkey?.keyCode, 12, "KeyCode should match")
+        
+        let newVC = ViewController()
+        newVC.loadSavedLayouts()
+        XCTAssertNotNil(newVC.savedLayouts.first?.hotkey, "Hotkey should persist after reload")
+        XCTAssertEqual(newVC.savedLayouts.first?.hotkey?.keyString, "⌘Q", "Hotkey string should persist")
+    }
+    
+    func testSetHotkeyPersistsToNewViewController() throws {
+        let layout = LayoutData(name: "Persist Test", windows: [], dateCreated: Date())
+        viewController.savedLayouts = [layout]
+        viewController.saveLayouts()
+        
+        let hotkey = HotkeyData(keyCode: 0, modifiers: 0x100000, keyString: "⌘A")
+        viewController.setHotkey(hotkey, forLayoutAt: 0)
+        
+        let newVC = ViewController()
+        newVC.loadSavedLayouts()
+        
+        XCTAssertEqual(newVC.savedLayouts.count, 1)
+        XCTAssertNotNil(newVC.savedLayouts[0].hotkey, "Hotkey must persist")
+        XCTAssertEqual(newVC.savedLayouts[0].hotkey?.keyString, "⌘A")
+        XCTAssertEqual(newVC.savedLayouts[0].hotkey?.keyCode, 0)
+    }
+    
+    func testClearHotkey() throws {
+        let hotkey = HotkeyData(keyCode: 12, modifiers: 0x100000, keyString: "⌘Q")
+        var layout = LayoutData(name: "Clear Test", windows: [], dateCreated: Date())
+        layout.hotkey = hotkey
+        viewController.savedLayouts = [layout]
+        viewController.saveLayouts()
+        
+        XCTAssertNotNil(viewController.savedLayouts[0].hotkey, "Hotkey should exist before clear")
+        
+        viewController.setHotkey(nil, forLayoutAt: 0)
+        
+        XCTAssertNil(viewController.savedLayouts[0].hotkey, "Hotkey should be nil after clear")
+        
+        let newVC = ViewController()
+        newVC.loadSavedLayouts()
+        XCTAssertNil(newVC.savedLayouts.first?.hotkey, "Hotkey should remain nil after reload")
+    }
+    
+    func testHotkeyOutOfBoundsDoesNotCrash() throws {
+        viewController.savedLayouts = []
+        let hotkey = HotkeyData(keyCode: 12, modifiers: 0x100000, keyString: "⌘Q")
+        viewController.setHotkey(hotkey, forLayoutAt: 0)
+        viewController.setHotkey(hotkey, forLayoutAt: -1)
+        viewController.setHotkey(hotkey, forLayoutAt: 100)
+    }
 }

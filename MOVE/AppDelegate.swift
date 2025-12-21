@@ -1,11 +1,38 @@
 import Cocoa
 import ApplicationServices
+import ServiceManagement
 
 @main
 class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
+    private var isSystemShuttingDown = false
+    
+    private var isLikelyLoginItemLaunch: Bool {
+        var boottime = timeval()
+        var size = MemoryLayout<timeval>.size
+        var mib: [Int32] = [CTL_KERN, KERN_BOOTTIME]
+        
+        if sysctl(&mib, 2, &boottime, &size, nil, 0) == 0 {
+            let bootDate = Date(timeIntervalSince1970: TimeInterval(boottime.tv_sec))
+            let timeSinceBoot = Date().timeIntervalSince(bootDate)
+            return timeSinceBoot < 120
+        }
+        return false
+    }
+    
     func applicationWillFinishLaunching(_ notification: Notification) {
         UserDefaults.standard.set(false, forKey: "NSQuitAlwaysKeepsWindows")
         UserDefaults.standard.synchronize()
+        
+        NSWorkspace.shared.notificationCenter.addObserver(
+            self,
+            selector: #selector(systemWillPowerOff(_:)),
+            name: NSWorkspace.willPowerOffNotification,
+            object: nil
+        )
+    }
+    
+    @objc private func systemWillPowerOff(_ notification: Notification) {
+        isSystemShuttingDown = true
     }
     
     func applicationDidFinishLaunching(_ aNotification: Notification) {
@@ -27,13 +54,21 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             }
         }
         
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+        let shouldStartMinimized = BackgroundModeManager.shared.startOnLogin && isLikelyLoginItemLaunch
+        
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
             if let window = NSApplication.shared.windows.first {
                 window.restorationClass = nil
                 window.isRestorable = false
                 window.delegate = self
-                window.makeKeyAndOrderFront(nil)
-                NSApp.activate(ignoringOtherApps: true)
+                
+                if shouldStartMinimized {
+                    window.orderOut(nil)
+                    BackgroundModeManager.shared.setMainWindowVisible(false)
+                } else {
+                    window.makeKeyAndOrderFront(nil)
+                    NSApp.activate(ignoringOtherApps: true)
+                }
             }
             self.setupWindowMenu()
         }
@@ -44,10 +79,56 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
     
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        if isSystemShuttingDown {
+            return performTermination()
+        }
+        
+        let mainWindow = NSApplication.shared.windows.first { $0.className.contains("Window") && !$0.className.contains("Panel") }
+        let hasVisibleMainWindow = mainWindow?.isVisible == true
+        
+        if !hasVisibleMainWindow && BackgroundModeManager.shared.currentMode == .menuBar {
+            return performTermination()
+        }
+        
+        let alert = NSAlert()
+        alert.messageText = "Quit MOVE?"
+        alert.informativeText = "Would you like to quit MOVE or minimize it to the dock/menu bar?"
+        alert.alertStyle = .informational
+        
+        alert.addButton(withTitle: "Quit")
+        alert.addButton(withTitle: "Minimize")
+        alert.addButton(withTitle: "Cancel")
+        
+        let response = alert.runModal()
+        
+        switch response {
+        case .alertFirstButtonReturn:
+            return performTermination()
+        case .alertSecondButtonReturn:
+            if let window = mainWindow {
+                window.orderOut(nil)
+            }
+            BackgroundModeManager.shared.setMainWindowVisible(false)
+            return .terminateCancel
+        default:
+            return .terminateCancel
+        }
+    }
+    
+    private func performTermination() -> NSApplication.TerminateReply {
+        NSApp.stopModal()
+        NSApp.abortModal()
+        
+        HotkeyManager.shared.unregisterAll()
+        
         for window in NSApplication.shared.windows {
+            if let sheet = window.attachedSheet {
+                window.endSheet(sheet, returnCode: .cancel)
+            }
             window.orderOut(nil)
         }
-        return .terminateCancel
+        
+        return .terminateNow
     }
 
     func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool {
@@ -59,6 +140,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             if let window = NSApplication.shared.windows.first {
                 window.makeKeyAndOrderFront(nil)
                 NSApp.activate(ignoringOtherApps: true)
+                BackgroundModeManager.shared.setMainWindowVisible(true)
             }
         }
         return true
@@ -67,6 +149,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func applicationDidBecomeActive(_ notification: Notification) {
         if let window = NSApplication.shared.windows.first, !window.isVisible {
             window.makeKeyAndOrderFront(nil)
+            BackgroundModeManager.shared.setMainWindowVisible(true)
         }
     }
     

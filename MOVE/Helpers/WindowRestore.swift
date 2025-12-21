@@ -115,7 +115,7 @@ enum WindowRestore {
         return false
     }
 
-    private static func setWindowFrame(_ window: AXUIElement, frame: CGRect) -> Bool {
+    private static func setWindowFrame(_ window: AXUIElement, frame: CGRect, raiseWindow: Bool = true) -> Bool {
         var positionSettable: DarwinBoolean = false
         var sizeSettable: DarwinBoolean = false
 
@@ -138,6 +138,10 @@ enum WindowRestore {
             guard AXUIElementSetAttributeValue(window, kAXSizeAttribute as CFString, sizeValue) == .success else {
                 return false
             }
+        }
+
+        if raiseWindow {
+            AXUIElementPerformAction(window, kAXRaiseAction as CFString)
         }
 
         return true

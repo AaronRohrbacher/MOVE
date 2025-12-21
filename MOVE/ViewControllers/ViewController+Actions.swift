@@ -5,57 +5,146 @@ extension ViewController {
     @objc func hotkeyButtonClicked(_ sender: NSButton) {
         let row = sender.tag
         guard row >= 0 && row < savedLayouts.count else { return }
+        
+        let event = NSApp.currentEvent
+        if event?.type == .rightMouseDown || (event?.type == .leftMouseDown && event?.modifierFlags.contains(.control) == true) {
+            self.savedLayouts[row].hotkey = nil
+            LayoutPersistence.saveLayouts(self.savedLayouts)
+            HotkeyManager.shared.unregisterHotkeyForLayout(at: row)
+            self.layoutsTableView?.reloadData()
+            return
+        }
 
         let alert = NSAlert()
         alert.messageText = "Set Hotkey"
-        alert.informativeText = "Press a key combination (e.g., Cmd+U):"
+        alert.informativeText = "Hold modifier keys, then press key(s). Press Return to finish, Escape to cancel, or Delete to clear."
 
-        let textField = NSTextField(frame: NSRect(x: 0, y: 0, width: 200, height: 24))
+        let textField = NSTextField(frame: NSRect(x: 0, y: 0, width: 300, height: 24))
         textField.placeholderString = "Press keys..."
+        textField.isEditable = true
+        textField.isSelectable = true
         alert.accessoryView = textField
 
         alert.addButton(withTitle: "Set")
+        alert.addButton(withTitle: "Clear")
         alert.addButton(withTitle: "Cancel")
 
-        textField.becomeFirstResponder()
-
         var eventMonitor: Any?
+        var savedModifiers: NSEvent.ModifierFlags = []
+        var capturedKeys: [UInt16] = []
+        var keyStrings: [String] = []
+        var currentModifiers: NSEvent.ModifierFlags = []
 
-        eventMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown]) { event in
-            if event.keyCode == 53 { // Escape key
-                NSApp.stopModal()
+        eventMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .flagsChanged]) { event in
+            if event.type == .flagsChanged {
+                currentModifiers = event.modifierFlags.intersection([.command, .shift, .option, .control])
+                if capturedKeys.isEmpty {
+                    textField.stringValue = self.formatModifiersString(currentModifiers)
+                }
+                return event
+            }
+            
+            if event.keyCode == 53 {
+                NSApp.stopModal(withCode: .alertThirdButtonReturn)
+                return nil
+            }
+            
+            if event.keyCode == 51 {
+                capturedKeys.removeAll()
+                keyStrings.removeAll()
+                savedModifiers = []
+                textField.stringValue = self.formatModifiersString(currentModifiers)
+                return nil
+            }
+            
+            if event.keyCode == 36 {
+                if savedModifiers.isEmpty {
+                    textField.stringValue = "Include modifier key"
+                    return nil
+                }
+                
+                if capturedKeys.isEmpty {
+                    textField.stringValue = "Press at least one key"
+                    return nil
+                }
+                
+                NSApp.stopModal(withCode: .alertFirstButtonReturn)
                 return nil
             }
 
             let modifiers = event.modifierFlags.intersection([.command, .shift, .option, .control])
             if modifiers.isEmpty {
-                textField.stringValue = "Include modifier key"
+                textField.stringValue = "Hold modifier keys first"
                 return nil
             }
-
-            let keyString = self.formatHotkeyString(keyCode: event.keyCode, modifiers: modifiers)
-            textField.stringValue = keyString
-
-            let normalizedModifiers = HotkeyManager.normalizeModifiers(modifiers)
-            let hotkey = HotkeyData(keyCode: event.keyCode, modifiers: normalizedModifiers, keyString: keyString)
-            self.savedLayouts[row].hotkey = hotkey
-            LayoutPersistence.saveLayouts(self.savedLayouts)
-
-            HotkeyManager.shared.registerHotkey(hotkey, forLayoutIndex: row) { [weak self] in
-                self?.applyLayoutAtIndex(at: row)
+            
+            if savedModifiers.isEmpty {
+                savedModifiers = modifiers
+            } else if modifiers != savedModifiers {
+                savedModifiers = modifiers
+                capturedKeys.removeAll()
+                keyStrings.removeAll()
             }
 
-            sender.title = keyString
-            sender.contentTintColor = .controlAccentColor
-            NSApp.stopModal()
+            if let keyChar = self.keyCodeToString(event.keyCode) {
+                capturedKeys.append(event.keyCode)
+                keyStrings.append(keyChar)
+                textField.stringValue = self.formatHotkeyStringWithSequence(modifiers: savedModifiers, keyCodes: capturedKeys, keyStrings: keyStrings)
+            }
+
             return nil
         }
-
-        alert.runModal()
-
+        
+        let response = alert.runModal()
+        
         if let monitor = eventMonitor {
             NSEvent.removeMonitor(monitor)
         }
+        
+        if response == .alertSecondButtonReturn {
+            self.savedLayouts[row].hotkey = nil
+            LayoutPersistence.saveLayouts(self.savedLayouts)
+            HotkeyManager.shared.unregisterHotkeyForLayout(at: row)
+            self.layoutsTableView?.reloadData()
+        } else if response == .alertFirstButtonReturn {
+            if !capturedKeys.isEmpty && !savedModifiers.isEmpty {
+                let firstKeyCode = capturedKeys[0]
+                let finalKeyStrings = keyStrings.isEmpty ? capturedKeys.compactMap { self.keyCodeToString($0) } : keyStrings
+                let fullKeyString = self.formatHotkeyStringWithSequence(modifiers: savedModifiers, keyCodes: capturedKeys, keyStrings: finalKeyStrings)
+                
+                let normalizedModifiers = HotkeyManager.normalizeModifiers(savedModifiers)
+                let hotkey = HotkeyData(keyCode: firstKeyCode, modifiers: normalizedModifiers, keyString: fullKeyString)
+                self.savedLayouts[row].hotkey = hotkey
+                LayoutPersistence.saveLayouts(self.savedLayouts)
+
+                HotkeyManager.shared.registerHotkey(hotkey, forLayoutIndex: row) { [weak self] in
+                    self?.applyLayoutAtIndex(at: row, showWindow: false)
+                }
+            }
+            self.layoutsTableView?.reloadData()
+        }
+    }
+    
+    private func formatModifiersString(_ modifiers: NSEvent.ModifierFlags) -> String {
+        var parts: [String] = []
+        if modifiers.contains(.command) { parts.append("⌘") }
+        if modifiers.contains(.shift) { parts.append("⇧") }
+        if modifiers.contains(.option) { parts.append("⌥") }
+        if modifiers.contains(.control) { parts.append("⌃") }
+        return parts.joined()
+    }
+    
+    private func formatHotkeyStringWithSequence(modifiers: NSEvent.ModifierFlags, keyCodes: [UInt16], keyStrings: [String]) -> String {
+        var parts: [String] = []
+        
+        if modifiers.contains(.command) { parts.append("⌘") }
+        if modifiers.contains(.shift) { parts.append("⇧") }
+        if modifiers.contains(.option) { parts.append("⌥") }
+        if modifiers.contains(.control) { parts.append("⌃") }
+        
+        parts.append(contentsOf: keyStrings)
+        
+        return parts.joined()
     }
 
     private func formatHotkeyString(keyCode: UInt16, modifiers: NSEvent.ModifierFlags) -> String {
@@ -110,6 +199,22 @@ extension Collection {
 }
 
 extension ViewController {
+    func setHotkey(_ hotkey: HotkeyData?, forLayoutAt index: Int) {
+        guard index >= 0 && index < savedLayouts.count else { return }
+        savedLayouts[index].hotkey = hotkey
+        LayoutPersistence.saveLayouts(savedLayouts)
+        
+        if let hotkey = hotkey {
+            HotkeyManager.shared.registerHotkey(hotkey, forLayoutIndex: index) { [weak self] in
+                self?.applyLayoutAtIndex(at: index, showWindow: false)
+            }
+        } else {
+            HotkeyManager.shared.unregisterHotkeyForLayout(at: index)
+        }
+        
+        layoutsTableView?.reloadData()
+    }
+    
     @objc func saveLayout() {
         showSaveLayoutPopup { [weak self] name in
             guard let self = self, !name.isEmpty else { return }
@@ -146,6 +251,35 @@ extension ViewController {
         savedLayouts.remove(at: row)
         saveLayouts()
         layoutsTableView?.reloadData()
+    }
+    
+    @objc func updateLayout(_ sender: NSButton) {
+        let row = sender.tag
+        guard row >= 0 && row < savedLayouts.count else { return }
+        
+        let windows = WindowCapture.captureCurrentLayout()
+        
+        if windows.isEmpty {
+            if let cellView = layoutsTableView?.view(atColumn: 0, row: row, makeIfNecessary: false) as? LayoutTableCellView {
+                cellView.showStatus("Update failed: No windows found", isSuccess: false)
+            }
+            return
+        }
+        
+        let layout = savedLayouts[row]
+        let updatedLayout = LayoutData(
+            name: layout.name,
+            windows: windows,
+            dateCreated: layout.dateCreated,
+            hotkey: layout.hotkey
+        )
+        
+        savedLayouts[row] = updatedLayout
+        saveLayouts()
+        
+        if let cellView = layoutsTableView?.view(atColumn: 0, row: row, makeIfNecessary: false) as? LayoutTableCellView {
+            cellView.showStatus("Layout updated successfully", isSuccess: true)
+        }
     }
 
 }
