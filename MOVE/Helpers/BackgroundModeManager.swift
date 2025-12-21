@@ -83,14 +83,11 @@ class BackgroundModeManager: NSObject {
     private func createStatusItem() {
         guard statusItem == nil else { return }
         
-        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         if let button = statusItem?.button {
             if let appIcon = NSImage(named: "AppIcon") ?? NSApplication.shared.applicationIconImage {
-                button.image = appIcon
                 appIcon.size = NSSize(width: 18, height: 18)
-            } else {
-                button.image = NSImage(systemSymbolName: "square.grid.2x2", accessibilityDescription: "MOVE")
-                button.image?.isTemplate = true
+                button.image = appIcon
             }
             button.action = nil
             button.target = nil

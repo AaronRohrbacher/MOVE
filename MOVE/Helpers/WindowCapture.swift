@@ -55,14 +55,11 @@ enum WindowCapture {
                 isMinimized: isMinimized,
                 isHidden: isHidden,
                 windowNumber: windowNumber,
-                windowIndex: windowIndex
+                windowIndex: windowIndex,
+                chromeProfile: nil
             ))
         }
 
         return windows
     }
 }
-
-
-
-

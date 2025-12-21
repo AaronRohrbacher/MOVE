@@ -6,19 +6,6 @@ import ServiceManagement
 class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var isSystemShuttingDown = false
     
-    private var isLikelyLoginItemLaunch: Bool {
-        var boottime = timeval()
-        var size = MemoryLayout<timeval>.size
-        var mib: [Int32] = [CTL_KERN, KERN_BOOTTIME]
-        
-        if sysctl(&mib, 2, &boottime, &size, nil, 0) == 0 {
-            let bootDate = Date(timeIntervalSince1970: TimeInterval(boottime.tv_sec))
-            let timeSinceBoot = Date().timeIntervalSince(bootDate)
-            return timeSinceBoot < 120
-        }
-        return false
-    }
-    
     func applicationWillFinishLaunching(_ notification: Notification) {
         UserDefaults.standard.set(false, forKey: "NSQuitAlwaysKeepsWindows")
         UserDefaults.standard.synchronize()
@@ -54,21 +41,13 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             }
         }
         
-        let shouldStartMinimized = BackgroundModeManager.shared.startOnLogin && isLikelyLoginItemLaunch
-        
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
             if let window = NSApplication.shared.windows.first {
                 window.restorationClass = nil
                 window.isRestorable = false
                 window.delegate = self
-                
-                if shouldStartMinimized {
-                    window.orderOut(nil)
-                    BackgroundModeManager.shared.setMainWindowVisible(false)
-                } else {
-                    window.makeKeyAndOrderFront(nil)
-                    NSApp.activate(ignoringOtherApps: true)
-                }
+                window.makeKeyAndOrderFront(nil)
+                NSApp.activate(ignoringOtherApps: true)
             }
             self.setupWindowMenu()
         }
@@ -146,12 +125,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         return true
     }
     
-    func applicationDidBecomeActive(_ notification: Notification) {
-        if let window = NSApplication.shared.windows.first, !window.isVisible {
-            window.makeKeyAndOrderFront(nil)
-            BackgroundModeManager.shared.setMainWindowVisible(true)
-        }
-    }
     
     private func setupWindowMenu() {
         guard let windowMenu = NSApp.mainMenu?.item(withTitle: "Window")?.submenu else {

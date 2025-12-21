@@ -339,6 +339,9 @@ class ViewController: NSViewController {
         layoutsTableView?.delegate = self
         layoutsTableView?.target = self
         layoutsTableView?.doubleAction = #selector(applyLayout)
+        
+        layoutsScrollView?.hasHorizontalScroller = false
+        layoutsScrollView?.horizontalScrollElasticity = .none
 
         applyLayoutButton?.target = self
         applyLayoutButton?.action = #selector(applyLayout)
@@ -467,6 +470,7 @@ class ViewController: NSViewController {
             }
         }
     }
+    
     
     private func ensureWindowCount(bundleId: String, needed: Int) {
         guard let app = NSWorkspace.shared.runningApplications.first(where: {
