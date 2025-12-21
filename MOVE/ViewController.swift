@@ -250,7 +250,8 @@ class ViewController: NSViewController {
     func setupBlurbTextField() {
         guard let textField = blurbTextField else { return }
         
-        let titleText = "Macintosh Orchestrator of Visual Ease v0.3"
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
+        let titleText = "Macintosh Orchestrator of Visual Ease v\(version)"
         let subtitleText = "Free (as in freedom) and open source."
         let urlString = "https://github.com/AaronRohrbacher/MOVE"
         let fullText = "\(titleText)\n\(subtitleText) \(urlString)"

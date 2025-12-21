@@ -21,6 +21,41 @@ echo "════════════════════════�
 echo "  MOVE Deployment Script"
 echo "═══════════════════════════════════════════════════════════════"
 
+# Step 0: Get version and build numbers
+CURRENT_VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" MOVE/Info.plist 2>/dev/null || echo "unknown")
+CURRENT_BUILD=$(/usr/libexec/PlistBuddy -c "Print CFBundleVersion" MOVE/Info.plist 2>/dev/null || echo "1")
+echo ""
+echo "Current version: $CURRENT_VERSION (build $CURRENT_BUILD)"
+read -p "Enter new version number (or press Enter to keep $CURRENT_VERSION): " NEW_VERSION
+read -p "Enter new build number (or press Enter to keep $CURRENT_BUILD): " NEW_BUILD
+
+if [ -z "$NEW_VERSION" ]; then
+    NEW_VERSION="$CURRENT_VERSION"
+fi
+
+if [ -z "$NEW_BUILD" ]; then
+    NEW_BUILD="$CURRENT_BUILD"
+fi
+
+echo "Building version: $NEW_VERSION (build $NEW_BUILD)"
+
+# Update version in all locations
+echo ""
+echo "▶ Updating version to $NEW_VERSION (build $NEW_BUILD)..."
+
+# Update Info.plist
+/usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $NEW_VERSION" MOVE/Info.plist
+/usr/libexec/PlistBuddy -c "Set :CFBundleVersion $NEW_BUILD" MOVE/Info.plist
+
+# Update project.pbxproj (MARKETING_VERSION and CURRENT_PROJECT_VERSION)
+sed -i '' "s/MARKETING_VERSION = [^;]*;/MARKETING_VERSION = $NEW_VERSION;/g" MOVE.xcodeproj/project.pbxproj
+sed -i '' "s/CURRENT_PROJECT_VERSION = [^;]*;/CURRENT_PROJECT_VERSION = $NEW_BUILD;/g" MOVE.xcodeproj/project.pbxproj
+
+# Update storyboard version label
+sed -i '' "s/title=\"v[^\"]*\"/title=\"v$NEW_VERSION\"/g" MOVE/Base.lproj/Main.storyboard
+
+echo "✓ Version updated to $NEW_VERSION (build $NEW_BUILD)"
+
 # Step 1: Build for release
 echo ""
 echo "▶ Step 1: Building release archive..."
