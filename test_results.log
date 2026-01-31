@@ -1,0 +1,284 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project MOVE.xcodeproj -scheme MOVE -destination platform=macOS
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:macOS, arch:arm64, id:00006030-000200D822D9001C, name:My Mac }
+{ platform:macOS, arch:x86_64, id:00006030-000200D822D9001C, name:My Mac }
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (3 targets)
+    Target 'MOVEUITests' in project 'MOVE'
+        ➜ Explicit dependency on target 'MOVE' in project 'MOVE'
+    Target 'MOVETests' in project 'MOVE'
+        ➜ Explicit dependency on target 'MOVE' in project 'MOVE'
+    Target 'MOVE' in project 'MOVE' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.2.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/usr/bin/ibtool --version --output-format xml1
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/usr/bin/momc --dry-run --action generate --swift-version 5.0 --sdkroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.2.sdk --macosx-deployment-target 14.6 --module MOVE /Users/aaronr/MOVE/MOVE/MOVE.xcdatamodeld /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVE.build/DerivedSources/CoreDataGenerated/MOVE
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/usr/bin/actool --version --output-format xml1
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: fbc244c2b2564d09d7c9131e064c40d9
+Build description path: /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/XCBuildData/fbc244c2b2564d09d7c9131e064c40d9.xcbuilddata
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.2.sdk /Users/aaronr/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/macosx26.2-25C57-00fa09913b459cbbc988d1f6730289ae.sdkstatcache
+    cd /Users/aaronr/MOVE/MOVE.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.2.sdk -o /Users/aaronr/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/macosx26.2-25C57-00fa09913b459cbbc988d1f6730289ae.sdkstatcache
+
+CopySwiftLibs /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/MOVE.app (in target 'MOVE' from project 'MOVE')
+    cd /Users/aaronr/MOVE
+    builtin-swiftStdLibTool --copy --verbose --sign 8294F05203377A1A87459174F46A09DDAF9C2119 --scan-executable /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/MOVE.app/Contents/MacOS/MOVE.debug.dylib --scan-folder /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/MOVE.app/Contents/Frameworks --scan-folder /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/MOVE.app/Contents/PlugIns --scan-folder /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/MOVE.app/Contents/Library/SystemExtensions --scan-folder /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/MOVE.app/Contents/Extensions --platform macosx --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/MOVE.app/Contents/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVE.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os --back-deploy-swift-span
+
+SwiftDriver MOVETests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'MOVETests' from project 'MOVE')
+    cd /Users/aaronr/MOVE
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name MOVETests -Onone -enforce-exclusivity\=checked @/Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/Objects-normal/arm64/MOVETests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-upcoming-feature DisableOutwardActorInference -enable-upcoming-feature InferSendableFromCaptures -enable-upcoming-feature GlobalActorIsolatedTypesUsability -enable-upcoming-feature MemberImportVisibility -enable-upcoming-feature InferIsolatedConformances -enable-upcoming-feature NonisolatedNonsendingByDefault -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.2.sdk -target arm64-apple-macos26.0 -g -module-cache-path /Users/aaronr/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -profile-coverage-mapping -profile-generate -enable-testing -index-store-path /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib -F /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug -F /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks -c -j12 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/aaronr/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/macosx26.2-25C57-00fa09913b459cbbc988d1f6730289ae.sdkstatcache -output-file-map /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/Objects-normal/arm64/MOVETests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/aaronr/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/aaronr/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/Objects-normal/arm64/MOVETests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/aaronr/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/Objects-normal/arm64/MOVETests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/MOVETests-generated-files.hmap -Xcc -I/Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/MOVETests-own-target-headers.hmap -Xcc -I/Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/MOVETests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/MOVETests-project-headers.hmap -Xcc -I/Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/include -Xcc -I/Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/DerivedSources-normal/arm64 -Xcc -I/Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/DerivedSources/arm64 -Xcc -I/Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/Objects-normal/arm64/MOVETests-Swift.h -working-directory /Users/aaronr/MOVE -experimental-emit-module-separately -disable-cmo
+
+ProcessInfoPlistFile /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/MOVE.app/Contents/Info.plist /Users/aaronr/MOVE/MOVE/Info.plist (in target 'MOVE' from project 'MOVE')
+    cd /Users/aaronr/MOVE
+    builtin-infoPlistUtility /Users/aaronr/MOVE/MOVE/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/MOVE.app/Contents/PkgInfo -expandbuildsettings -platform macosx -additionalcontentfile /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVE.build/HotkeyTableCellView-PartialInfo.plist -additionalcontentfile /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVE.build/LayoutTableCellView-PartialInfo.plist -additionalcontentfile /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVE.build/Base.lproj/Main-SBPartialInfo.plist -additionalcontentfile /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVE.build/assetcatalog_generated_info.plist -o /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/MOVE.app/Contents/Info.plist
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ MOVETests (in target 'MOVETests' from project 'MOVE')
+
+EmitSwiftModule normal arm64 (in target 'MOVETests' from project 'MOVE')
+    cd /Users/aaronr/MOVE
+    
+
+SwiftCompile normal arm64 Compiling\ BackgroundModeManagerTests.swift /Users/aaronr/MOVE/MOVETests/BackgroundModeManagerTests.swift (in target 'MOVETests' from project 'MOVE')
+SwiftCompile normal arm64 /Users/aaronr/MOVE/MOVETests/BackgroundModeManagerTests.swift (in target 'MOVETests' from project 'MOVE')
+    cd /Users/aaronr/MOVE
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling BackgroundModeManagerTests.swift (in target 'MOVETests' from project 'MOVE')
+
+SwiftDriver\ Compilation MOVETests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'MOVETests' from project 'MOVE')
+    cd /Users/aaronr/MOVE
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name MOVETests -Onone -enforce-exclusivity\=checked @/Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/Objects-normal/arm64/MOVETests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-upcoming-feature DisableOutwardActorInference -enable-upcoming-feature InferSendableFromCaptures -enable-upcoming-feature GlobalActorIsolatedTypesUsability -enable-upcoming-feature MemberImportVisibility -enable-upcoming-feature InferIsolatedConformances -enable-upcoming-feature NonisolatedNonsendingByDefault -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.2.sdk -target arm64-apple-macos26.0 -g -module-cache-path /Users/aaronr/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -profile-coverage-mapping -profile-generate -enable-testing -index-store-path /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib -F /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug -F /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks -c -j12 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/aaronr/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/macosx26.2-25C57-00fa09913b459cbbc988d1f6730289ae.sdkstatcache -output-file-map /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/Objects-normal/arm64/MOVETests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/aaronr/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/aaronr/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/Objects-normal/arm64/MOVETests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/aaronr/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/Objects-normal/arm64/MOVETests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/MOVETests-generated-files.hmap -Xcc -I/Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/MOVETests-own-target-headers.hmap -Xcc -I/Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/MOVETests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/MOVETests-project-headers.hmap -Xcc -I/Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/include -Xcc -I/Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/DerivedSources-normal/arm64 -Xcc -I/Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/DerivedSources/arm64 -Xcc -I/Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/Objects-normal/arm64/MOVETests-Swift.h -working-directory /Users/aaronr/MOVE -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for MOVETests (in target 'MOVETests' from project 'MOVE')
+
+SwiftDriver\ Compilation\ Requirements MOVETests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'MOVETests' from project 'MOVE')
+    cd /Users/aaronr/MOVE
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name MOVETests -Onone -enforce-exclusivity\=checked @/Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/Objects-normal/arm64/MOVETests.SwiftFileList -DDEBUG -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-upcoming-feature DisableOutwardActorInference -enable-upcoming-feature InferSendableFromCaptures -enable-upcoming-feature GlobalActorIsolatedTypesUsability -enable-upcoming-feature MemberImportVisibility -enable-upcoming-feature InferIsolatedConformances -enable-upcoming-feature NonisolatedNonsendingByDefault -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.2.sdk -target arm64-apple-macos26.0 -g -module-cache-path /Users/aaronr/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -profile-coverage-mapping -profile-generate -enable-testing -index-store-path /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib -F /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug -F /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks -c -j12 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/aaronr/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/macosx26.2-25C57-00fa09913b459cbbc988d1f6730289ae.sdkstatcache -output-file-map /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/Objects-normal/arm64/MOVETests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/aaronr/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/aaronr/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/Objects-normal/arm64/MOVETests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/aaronr/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/Objects-normal/arm64/MOVETests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/MOVETests-generated-files.hmap -Xcc -I/Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/MOVETests-own-target-headers.hmap -Xcc -I/Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/MOVETests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/MOVETests-project-headers.hmap -Xcc -I/Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/include -Xcc -I/Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/DerivedSources-normal/arm64 -Xcc -I/Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/DerivedSources/arm64 -Xcc -I/Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/Objects-normal/arm64/MOVETests-Swift.h -working-directory /Users/aaronr/MOVE -experimental-emit-module-separately -disable-cmo
+
+Copy /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/MOVETests.swiftmodule/Project/arm64-apple-macos.swiftsourceinfo /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/Objects-normal/arm64/MOVETests.swiftsourceinfo (in target 'MOVETests' from project 'MOVE')
+    cd /Users/aaronr/MOVE
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/Objects-normal/arm64/MOVETests.swiftsourceinfo /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/MOVETests.swiftmodule/Project/arm64-apple-macos.swiftsourceinfo
+
+Copy /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/MOVETests.swiftmodule/arm64-apple-macos.abi.json /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/Objects-normal/arm64/MOVETests.abi.json (in target 'MOVETests' from project 'MOVE')
+    cd /Users/aaronr/MOVE
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/Objects-normal/arm64/MOVETests.abi.json /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/MOVETests.swiftmodule/arm64-apple-macos.abi.json
+
+ExtractAppIntentsMetadata (in target 'MOVETests' from project 'MOVE')
+    cd /Users/aaronr/MOVE
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name MOVETests --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.2.sdk --xcode-version 17C52 --platform-family macOS --deployment-target 26.0 --bundle-identifier com.aaronrohrbacher.MOVETests --output /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/MOVE.app/Contents/PlugIns/MOVETests.xctest/Contents/Resources --target-triple arm64-apple-macos26.0 --binary-file /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/MOVE.app/Contents/PlugIns/MOVETests.xctest/Contents/MacOS/MOVETests --dependency-file /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/Objects-normal/arm64/MOVETests_dependency_info.dat --stringsdata-file /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/Objects-normal/arm64/MOVETests.SwiftFileList --metadata-file-list /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/MOVETests.DependencyMetadataFileList --static-metadata-file-list /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/MOVETests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/Objects-normal/arm64/MOVETests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-01-06 21:30:06.690 appintentsmetadataprocessor[28737:93454] Starting appintentsmetadataprocessor export
+2026-01-06 21:30:06.692 appintentsmetadataprocessor[28737:93454] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+ProcessInfoPlistFile /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/MOVE.app/Contents/PlugIns/MOVETests.xctest/Contents/Info.plist /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/empty-MOVETests.plist (in target 'MOVETests' from project 'MOVE')
+    cd /Users/aaronr/MOVE
+    builtin-infoPlistUtility /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/empty-MOVETests.plist -producttype com.apple.product-type.bundle.unit-test -expandbuildsettings -platform macosx -o /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/MOVE.app/Contents/PlugIns/MOVETests.xctest/Contents/Info.plist
+
+CopySwiftLibs /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/MOVE.app/Contents/PlugIns/MOVETests.xctest (in target 'MOVETests' from project 'MOVE')
+    cd /Users/aaronr/MOVE
+    builtin-swiftStdLibTool --copy --verbose --sign 4DE38A0EF9A85681DB8E8B8712F3ABABA43A9E8D --scan-executable /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/MOVE.app/Contents/PlugIns/MOVETests.xctest/Contents/MacOS/MOVETests --scan-folder /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/MOVE.app/Contents/PlugIns/MOVETests.xctest/Contents/Frameworks --scan-folder /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/MOVE.app/Contents/PlugIns/MOVETests.xctest/Contents/PlugIns --scan-folder /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/MOVE.app/Contents/PlugIns/MOVETests.xctest/Contents/Library/SystemExtensions --scan-folder /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/MOVE.app/Contents/PlugIns/MOVETests.xctest/Contents/Extensions --platform macosx --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/MOVE.app/Contents/PlugIns/MOVETests.xctest/Contents/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVETests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+CodeSign /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/MOVE.app/Contents/PlugIns/MOVETests.xctest (in target 'MOVETests' from project 'MOVE')
+    cd /Users/aaronr/MOVE
+    
+    Signing Identity:     "Apple Development: rohrbac@gmail.com (6T37U9G98C)"
+    
+    /usr/bin/codesign --force --sign 4DE38A0EF9A85681DB8E8B8712F3ABABA43A9E8D --timestamp\=none --generate-entitlement-der /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/MOVE.app/Contents/PlugIns/MOVETests.xctest
+/Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/MOVE.app/Contents/PlugIns/MOVETests.xctest: replacing existing signature
+
+ProcessInfoPlistFile /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/MOVEUITests-Runner.app/Contents/PlugIns/MOVEUITests.xctest/Contents/Info.plist /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVEUITests.build/empty-MOVEUITests.plist (in target 'MOVEUITests' from project 'MOVE')
+    cd /Users/aaronr/MOVE
+    builtin-infoPlistUtility /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVEUITests.build/empty-MOVEUITests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -platform macosx -additionalcontentfile /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVEUITests.build/ProductTypeInfoPlistAdditions.plist -o /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/MOVEUITests-Runner.app/Contents/PlugIns/MOVEUITests.xctest/Contents/Info.plist
+
+CopySwiftLibs /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/MOVEUITests-Runner.app/Contents/PlugIns/MOVEUITests.xctest (in target 'MOVEUITests' from project 'MOVE')
+    cd /Users/aaronr/MOVE
+    builtin-swiftStdLibTool --copy --verbose --sign 4DE38A0EF9A85681DB8E8B8712F3ABABA43A9E8D --scan-executable /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/MOVEUITests-Runner.app/Contents/PlugIns/MOVEUITests.xctest/Contents/MacOS/MOVEUITests --scan-folder /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/MOVEUITests-Runner.app/Contents/PlugIns/MOVEUITests.xctest/Contents/Frameworks --scan-folder /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/MOVEUITests-Runner.app/Contents/PlugIns/MOVEUITests.xctest/Contents/PlugIns --scan-folder /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/MOVEUITests-Runner.app/Contents/PlugIns/MOVEUITests.xctest/Contents/Library/SystemExtensions --scan-folder /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/MOVEUITests-Runner.app/Contents/PlugIns/MOVEUITests.xctest/Contents/Extensions --platform macosx --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Products/Debug/MOVEUITests-Runner.app/Contents/PlugIns/MOVEUITests.xctest/Contents/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/aaronr/Library/Developer/Xcode/DerivedData/MOVE-anligckuikicfodjagnvgiqzhniq/Build/Intermediates.noindex/MOVE.build/Debug/MOVEUITests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+2026-01-06 21:30:09.103824-0800 MOVEUITests-Runner[28774:93770] [Default] Running tests...
+Test Suite 'All tests' started at 2026-01-06 21:30:09.181.
+Test Suite 'MOVEUITests.xctest' started at 2026-01-06 21:30:09.181.
+Test Suite 'CreateLayoutUITests' started at 2026-01-06 21:30:09.181.
+Test Case '-[MOVEUITests.CreateLayoutUITests testCreateLayoutFlow]' started.
+    t =     0.00s Start Test at 2026-01-06 21:30:09.181
+    t =     0.13s Set Up
+    t =     0.13s     Open com.aaronrohrbacher.MOVE
+    t =     0.13s         Launch com.aaronrohrbacher.MOVE
+    t =     0.46s             Wait for accessibility to load
+    t =     0.54s             Setting up automation session
+    t =     0.54s             Wait for com.aaronrohrbacher.MOVE to idle
+    t =     0.56s Checking existence of `"Save Layout" Button`
+/Users/aaronr/MOVE/MOVEUITests/CRUD/CreateLayoutUITests.swift:19: error: -[MOVEUITests.CreateLayoutUITests testCreateLayoutFlow] : XCTAssertTrue failed
+    t =     0.75s Tear Down
+Test Case '-[MOVEUITests.CreateLayoutUITests testCreateLayoutFlow]' failed (0.997 seconds).
+Test Suite 'CreateLayoutUITests' failed at 2026-01-06 21:30:10.179.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.997 (0.998) seconds
+Test Suite 'GridUITests' started at 2026-01-06 21:30:10.179.
+Test Case '-[MOVEUITests.GridUITests testApplyGridButtonExists]' started.
+    t =     0.00s Start Test at 2026-01-06 21:30:10.180
+    t =     0.13s Set Up
+    t =     0.13s     Open com.aaronrohrbacher.MOVE
+    t =     0.13s         Launch com.aaronrohrbacher.MOVE
+    t =     0.13s             Terminate com.aaronrohrbacher.MOVE:28784
+    t =     1.51s             Wait for accessibility to load
+    t =     1.60s             Setting up automation session
+    t =     1.61s             Wait for com.aaronrohrbacher.MOVE to idle
+    t =     1.64s Waiting 2.0s for "MOVE" Window to exist
+    t =     2.67s     Checking `Expect predicate `existsNoRetry == 1` for object "MOVE" Window`
+    t =     2.67s         Checking existence of `"MOVE" Window`
+    t =     2.79s Checking existence of `"Apply Grid" Button`
+    t =     2.82s Find the "Apply Grid" Button
+    t =     2.86s Tear Down
+    t =     2.86s     Terminate com.aaronrohrbacher.MOVE:28805
+Test Case '-[MOVEUITests.GridUITests testApplyGridButtonExists]' passed (3.915 seconds).
+Test Case '-[MOVEUITests.GridUITests testDivisionsPopupExists]' started.
+    t =     0.00s Start Test at 2026-01-06 21:30:14.096
+    t =     0.01s Set Up
+    t =     0.01s     Open com.aaronrohrbacher.MOVE
+    t =     0.01s         Launch com.aaronrohrbacher.MOVE
+/Users/aaronr/MOVE/MOVEUITests/GridUITests.swift:13: error: -[MOVEUITests.GridUITests testDivisionsPopupExists] : Failed to load AX for com.aaronrohrbacher.MOVE (pid:28835): Not authorized for performing UI testing actions.
+    t =     0.31s Tear Down
+    t =     0.31s             Terminate com.aaronrohrbacher.MOVE:28835
+Test Case '-[MOVEUITests.GridUITests testDivisionsPopupExists]' failed (1.370 seconds).
+Test Case '-[MOVEUITests.GridUITests testGridControllerIsEmbedded]' started.
+    t =     0.00s Start Test at 2026-01-06 21:30:15.466
+    t =     0.01s Set Up
+    t =     0.01s             Open com.aaronrohrbacher.MOVE
+    t =     0.01s                 Launch com.aaronrohrbacher.MOVE
+/Users/aaronr/MOVE/MOVEUITests/GridUITests.swift:13: error: -[MOVEUITests.GridUITests testGridControllerIsEmbedded] : Failed to load AX for com.aaronrohrbacher.MOVE (pid:28854): Not authorized for performing UI testing actions.
+    t =     0.34s Tear Down
+    t =     0.34s                     Terminate com.aaronrohrbacher.MOVE:28854
+Test Case '-[MOVEUITests.GridUITests testGridControllerIsEmbedded]' failed (1.377 seconds).
+Test Case '-[MOVEUITests.GridUITests testGridFeatureIsAccessible]' started.
+    t =     0.00s Start Test at 2026-01-06 21:30:16.844
+    t =     0.01s Set Up
+    t =     0.01s                     Open com.aaronrohrbacher.MOVE
+    t =     0.01s                         Launch com.aaronrohrbacher.MOVE
+/Users/aaronr/MOVE/MOVEUITests/GridUITests.swift:13: error: -[MOVEUITests.GridUITests testGridFeatureIsAccessible] : Failed to load AX for com.aaronrohrbacher.MOVE (pid:28873): Not authorized for performing UI testing actions.
+    t =     0.31s Tear Down
+    t =     0.31s                             Terminate com.aaronrohrbacher.MOVE:28873
+Test Case '-[MOVEUITests.GridUITests testGridFeatureIsAccessible]' failed (1.376 seconds).
+Test Case '-[MOVEUITests.GridUITests testGridUIElementsExist]' started.
+    t =     0.00s Start Test at 2026-01-06 21:30:18.220
+    t =     0.01s Set Up
+    t =     0.01s                             Open com.aaronrohrbacher.MOVE
+    t =     0.01s                                 Launch com.aaronrohrbacher.MOVE
+/Users/aaronr/MOVE/MOVEUITests/GridUITests.swift:13: error: -[MOVEUITests.GridUITests testGridUIElementsExist] : Failed to load AX for com.aaronrohrbacher.MOVE (pid:28883): Not authorized for performing UI testing actions.
+    t =     0.32s Tear Down
+    t =     0.33s                                     Terminate com.aaronrohrbacher.MOVE:28883
+Test Case '-[MOVEUITests.GridUITests testGridUIElementsExist]' failed (1.365 seconds).
+Test Suite 'GridUITests' failed at 2026-01-06 21:30:19.585.
+	 Executed 5 tests, with 4 failures (0 unexpected) in 9.402 (9.405) seconds
+Test Suite 'MOVEUITests' started at 2026-01-06 21:30:19.585.
+Test Case '-[MOVEUITests.MOVEUITests testAppLaunchesWithRequiredElements]' started.
+    t =     0.00s Start Test at 2026-01-06 21:30:19.586
+    t =     0.01s Set Up
+    t =     0.01s                                     Open com.aaronrohrbacher.MOVE
+    t =     0.01s                                         Launch com.aaronrohrbacher.MOVE
+/Users/aaronr/MOVE/MOVEUITests/MOVEUITests.swift:13: error: -[MOVEUITests.MOVEUITests testAppLaunchesWithRequiredElements] : Failed to load AX for com.aaronrohrbacher.MOVE (pid:28902): Not authorized for performing UI testing actions.
+    t =     0.36s Tear Down
+    t =     0.36s                                             Terminate com.aaronrohrbacher.MOVE:28902
+Test Case '-[MOVEUITests.MOVEUITests testAppLaunchesWithRequiredElements]' failed (1.399 seconds).
+Test Case '-[MOVEUITests.MOVEUITests testApplyLayout]' started.
+    t =     0.00s Start Test at 2026-01-06 21:30:20.986
+    t =     0.00s Set Up
+    t =     0.01s                                             Open com.aaronrohrbacher.MOVE
+    t =     0.01s                                                 Launch com.aaronrohrbacher.MOVE
+/Users/aaronr/MOVE/MOVEUITests/MOVEUITests.swift:13: error: -[MOVEUITests.MOVEUITests testApplyLayout] : Failed to load AX for com.aaronrohrbacher.MOVE (pid:28921): Not authorized for performing UI testing actions.
+    t =     0.35s Tear Down
+    t =     0.35s                                                     Terminate com.aaronrohrbacher.MOVE:28921
+Test Case '-[MOVEUITests.MOVEUITests testApplyLayout]' failed (1.391 seconds).
+Test Case '-[MOVEUITests.MOVEUITests testApplyLayoutButtonEnabledWhenLayoutSelected]' started.
+    t =     0.00s Start Test at 2026-01-06 21:30:22.377
+    t =     0.01s Set Up
+    t =     0.01s                                                     Open com.aaronrohrbacher.MOVE
+    t =     0.01s                                                         Launch com.aaronrohrbacher.MOVE
+/Users/aaronr/MOVE/MOVEUITests/MOVEUITests.swift:13: error: -[MOVEUITests.MOVEUITests testApplyLayoutButtonEnabledWhenLayoutSelected] : Failed to load AX for com.aaronrohrbacher.MOVE (pid:28940): Not authorized for performing UI testing actions.
+    t =     0.35s Tear Down
+    t =     0.35s                                                             Terminate com.aaronrohrbacher.MOVE:28940
+Test Case '-[MOVEUITests.MOVEUITests testApplyLayoutButtonEnabledWhenLayoutSelected]' failed (1.401 seconds).
+Test Case '-[MOVEUITests.MOVEUITests testCancelSaveDialog]' started.
+    t =     0.00s Start Test at 2026-01-06 21:30:23.778
+    t =     0.01s Set Up
+    t =     0.01s                                                             Open com.aaronrohrbacher.MOVE
+    t =     0.01s                                                                 Launch com.aaronrohrbacher.MOVE
+/Users/aaronr/MOVE/MOVEUITests/MOVEUITests.swift:13: error: -[MOVEUITests.MOVEUITests testCancelSaveDialog] : Failed to load AX for com.aaronrohrbacher.MOVE (pid:28950): Not authorized for performing UI testing actions.
+    t =     0.35s Tear Down
+    t =     0.35s                                                                     Terminate com.aaronrohrbacher.MOVE:28950
+Test Case '-[MOVEUITests.MOVEUITests testCancelSaveDialog]' failed (1.385 seconds).
+Test Case '-[MOVEUITests.MOVEUITests testDeleteAllLayouts]' started.
+    t =     0.00s Start Test at 2026-01-06 21:30:25.164
+    t =     0.01s Set Up
+    t =     0.01s                                                                     Open com.aaronrohrbacher.MOVE
+    t =     0.01s                                                                         Launch com.aaronrohrbacher.MOVE
+/Users/aaronr/MOVE/MOVEUITests/MOVEUITests.swift:13: error: -[MOVEUITests.MOVEUITests testDeleteAllLayouts] : Failed to load AX for com.aaronrohrbacher.MOVE (pid:28969): Not authorized for performing UI testing actions.
+    t =     0.36s Tear Down
+    t =     0.36s                                                                             Terminate com.aaronrohrbacher.MOVE:28969
+Test Case '-[MOVEUITests.MOVEUITests testDeleteAllLayouts]' failed (1.397 seconds).
+Test Case '-[MOVEUITests.MOVEUITests testDeleteLayout]' started.
+    t =     0.00s Start Test at 2026-01-06 21:30:26.562
+    t =     0.01s Set Up
+    t =     0.01s                                                                             Open com.aaronrohrbacher.MOVE
+    t =     0.01s                                                                                 Launch com.aaronrohrbacher.MOVE
+/Users/aaronr/MOVE/MOVEUITests/MOVEUITests.swift:13: error: -[MOVEUITests.MOVEUITests testDeleteLayout] : Failed to load AX for com.aaronrohrbacher.MOVE (pid:28988): Not authorized for performing UI testing actions.
+    t =     0.36s Tear Down
+    t =     0.36s                                                                                     Terminate com.aaronrohrbacher.MOVE:28988
+Test Case '-[MOVEUITests.MOVEUITests testDeleteLayout]' failed (1.402 seconds).
+Test Case '-[MOVEUITests.MOVEUITests testDesktopIconCheckboxToggle]' started.
+    t =     0.00s Start Test at 2026-01-06 21:30:27.965
+    t =     0.01s Set Up
+    t =     0.01s                                                                                     Open com.aaronrohrbacher.MOVE
+    t =     0.01s                                                                                         Launch com.aaronrohrbacher.MOVE
+/Users/aaronr/MOVE/MOVEUITests/MOVEUITests.swift:13: error: -[MOVEUITests.MOVEUITests testDesktopIconCheckboxToggle] : Failed to load AX for com.aaronrohrbacher.MOVE (pid:28998): Not authorized for performing UI testing actions.
+    t =     0.35s Tear Down
+    t =     0.35s                                                                                             Terminate com.aaronrohrbacher.MOVE:28998
+Test Case '-[MOVEUITests.MOVEUITests testDesktopIconCheckboxToggle]' failed (1.389 seconds).
+Test Case '-[MOVEUITests.MOVEUITests testFullCRUDFlow]' started.
+    t =     0.00s Start Test at 2026-01-06 21:30:29.354
+    t =     0.01s Set Up
+    t =     0.01s                                                                                             Open com.aaronrohrbacher.MOVE
+    t =     0.01s                                                                                                 Launch com.aaronrohrbacher.MOVE
+/Users/aaronr/MOVE/MOVEUITests/MOVEUITests.swift:13: error: -[MOVEUITests.MOVEUITests testFullCRUDFlow] : Failed to load AX for com.aaronrohrbacher.MOVE (pid:29017): Not authorized for performing UI testing actions.
+    t =     0.36s Tear Down
+    t =     0.36s                                                                                                     Terminate com.aaronrohrbacher.MOVE:29017
+Test Case '-[MOVEUITests.MOVEUITests testFullCRUDFlow]' failed (1.398 seconds).
+Test Case '-[MOVEUITests.MOVEUITests testSaveLayoutCreatesEntry]' started.
+    t =     0.00s Start Test at 2026-01-06 21:30:30.753
+    t =     0.00s Set Up
+    t =     0.01s                                                                                                     Open com.aaronrohrbacher.MOVE
+    t =     0.01s                                                                                                         Launch com.aaronrohrbacher.MOVE
+/Users/aaronr/MOVE/MOVEUITests/MOVEUITests.swift:13: error: -[MOVEUITests.MOVEUITests testSaveLayoutCreatesEntry] : Failed to load AX for com.aaronrohrbacher.MOVE (pid:29036): Not authorized for performing UI testing actions.
+    t =     0.31s Tear Down
+    t =     0.31s                                                                                                             Terminate com.aaronrohrbacher.MOVE:29036
+Test Case '-[MOVEUITests.MOVEUITests testSaveLayoutCreatesEntry]' failed (1.354 seconds).
+Test Case '-[MOVEUITests.MOVEUITests testSaveLayoutWithDesktopIcons]' started.
+    t =     0.00s Start Test at 2026-01-06 21:30:32.108
+    t =     0.01s Set Up
+    t =     0.02s                                                                                                             Open com.aaronrohrbacher.MOVE
+    t =     0.02s                                                                                                                 Launch com.aaronrohrbacher.MOVE
+/Users/aaronr/MOVE/MOVEUITests/MOVEUITests.swift:13: error: -[MOVEUITests.MOVEUITests testSaveLayoutWithDesktopIcons] : Failed to load AX for com.aaronrohrbacher.MOVE (pid:29059): Not authorized for performing UI testing actions.
+    t =     0.38s Tear Down
+    t =     0.38s                                                                                                                     Terminate com.aaronrohrbacher.MOVE:29059

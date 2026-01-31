@@ -12,7 +12,7 @@ class BackgroundModeManager: NSObject {
     private var statusItem: NSStatusItem?
     private let backgroundModeKey = "BackgroundMode"
     private let startOnLoginKey = "StartOnLogin"
-    private var visibleWindowCount = 0
+    private var isMainWindowVisible = false
     
     override init() {
         super.init()
@@ -51,32 +51,34 @@ class BackgroundModeManager: NSObject {
     private func applyMode(_ mode: BackgroundMode) {
         switch mode {
         case .dock:
+            // Dock mode: no menu bar icon
             removeStatusItem()
         case .menuBar:
+            // Menu bar mode: always show menu bar icon
             createStatusItem()
         }
         updateActivationPolicy()
     }
 
     private func updateActivationPolicy() {
-        if visibleWindowCount > 0 {
+        if isMainWindowVisible {
+            // Window is visible: always show in dock (regardless of mode)
             NSApp.setActivationPolicy(.regular)
-            return
-        }
-        switch currentMode {
-        case .dock:
-            NSApp.setActivationPolicy(.regular)
-        case .menuBar:
-            NSApp.setActivationPolicy(.accessory)
+        } else {
+            // Window is hidden
+            switch currentMode {
+            case .dock:
+                // Dock mode: stay in dock even when window hidden
+                NSApp.setActivationPolicy(.regular)
+            case .menuBar:
+                // Menu bar mode: hide from dock when window hidden
+                NSApp.setActivationPolicy(.accessory)
+            }
         }
     }
 
     func setMainWindowVisible(_ isVisible: Bool) {
-        if isVisible {
-            visibleWindowCount += 1
-        } else {
-            visibleWindowCount = max(0, visibleWindowCount - 1)
-        }
+        isMainWindowVisible = isVisible
         updateActivationPolicy()
     }
     
@@ -124,9 +126,21 @@ class BackgroundModeManager: NSObject {
     
     @objc private func showWindow() {
         NSApp.setActivationPolicy(.regular)
-        NSApp.activate(ignoringOtherApps: true)
-        if let window = NSApplication.shared.windows.first {
+        
+        // Find an existing main window (not a panel)
+        if let window = NSApplication.shared.windows.first(where: { !($0 is NSPanel) }) {
             window.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+            setMainWindowVisible(true)
+            return
+        }
+        
+        // No window exists - create it from storyboard
+        let storyboard = NSStoryboard(name: "Main", bundle: nil)
+        if let windowController = storyboard.instantiateController(withIdentifier: "MainWindowController") as? NSWindowController {
+            windowController.showWindow(nil)
+            NSApp.activate(ignoringOtherApps: true)
+            setMainWindowVisible(true)
         }
     }
     

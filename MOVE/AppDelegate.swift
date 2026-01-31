@@ -5,19 +5,17 @@ import ServiceManagement
 @main
 class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var isSystemShuttingDown = false
-    private var isLoginItemLaunch = false
+    private var mainWindowController: NSWindowController?
     
     func applicationWillFinishLaunching(_ notification: Notification) {
         UserDefaults.standard.set(false, forKey: "NSQuitAlwaysKeepsWindows")
         UserDefaults.standard.synchronize()
         
-        // Detect login item launch: system just booted AND user has "start on login" enabled
-        let systemUptime = ProcessInfo.processInfo.systemUptime
-        let startOnLogin = UserDefaults.standard.bool(forKey: "StartOnLogin")
-        isLoginItemLaunch = startOnLogin && systemUptime < 120
-        
-        // If login item launch, set to accessory mode BEFORE window appears
-        if isLoginItemLaunch {
+        // Use the user's preference to determine startup behavior.
+        // If they've enabled "Start on Login", they want the app to start hidden.
+        // This is reliable - no need to detect launch method.
+        let startOnLoginEnabled = UserDefaults.standard.bool(forKey: "StartOnLogin")
+        if startOnLoginEnabled {
             NSApp.setActivationPolicy(.accessory)
         }
         
@@ -34,38 +32,69 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
     
     func applicationDidFinishLaunching(_ aNotification: Notification) {
-        if ProcessInfo.processInfo.arguments.contains("--clear-user-defaults") {
+        // Clear user defaults only in UI test environment (prevents accidental data loss)
+        if ProcessInfo.processInfo.arguments.contains("--clear-user-defaults") &&
+           ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil {
             UserDefaults.standard.removeObject(forKey: "SavedLayouts")
             UserDefaults.standard.synchronize()
-            let emptyArray: [[String: Any]] = []
-            if let emptyData = try? JSONSerialization.data(withJSONObject: emptyArray) {
-                UserDefaults.standard.set(emptyData, forKey: "SavedLayouts")
-            }
-            UserDefaults.standard.synchronize()
         }
         
-        for window in NSApplication.shared.windows {
-            window.restorationClass = nil
-            window.isRestorable = false
-            window.delegate = self
-        }
+        // Register hotkeys FIRST - this must work even when window is hidden
+        registerAllHotkeysFromPersistence()
         
-        if isLoginItemLaunch {
-            // Login item launch: hide window immediately, stay in background
-            for window in NSApplication.shared.windows {
-                window.orderOut(nil)
-            }
+        // No initialViewController in storyboard - window does NOT exist yet.
+        // We create it only when we want to show it.
+        
+        // Use the user's preference to determine startup behavior.
+        // If "Start on Login" is enabled, user wants app to start hidden.
+        let startOnLoginEnabled = UserDefaults.standard.bool(forKey: "StartOnLogin")
+        if startOnLoginEnabled {
+            // Start hidden: don't create window at all
             BackgroundModeManager.shared.setMainWindowVisible(false)
         } else {
-            // Explicit launch: show window
-            if let window = NSApplication.shared.windows.first {
-                window.makeKeyAndOrderFront(nil)
-                NSApp.activate(ignoringOtherApps: true)
-                BackgroundModeManager.shared.setMainWindowVisible(true)
-            }
+            // Normal launch: create and show the window
+            NSApp.setActivationPolicy(.regular)
+            showMainWindowInternal()
         }
         
         setupWindowMenu()
+    }
+    
+    /// Register all hotkeys from saved layouts - works without ViewController
+    private func registerAllHotkeysFromPersistence() {
+        let layouts = LayoutPersistence.loadSavedLayouts()
+        HotkeyManager.shared.unregisterAll()
+        
+        for (index, layout) in layouts.enumerated() {
+            guard let hotkey = layout.hotkey else { continue }
+            
+            HotkeyManager.shared.registerHotkey(hotkey, forLayoutIndex: index) {
+                // Apply layout without showing MOVE window
+                WindowRestore.restoreLayout(layout)
+            }
+        }
+    }
+    
+    /// Show the main window - creates it from storyboard if needed
+    private func showMainWindowInternal() {
+        // Check if window already exists
+        if let existingWindow = mainWindowController?.window, existingWindow.isVisible {
+            existingWindow.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+            return
+        }
+        
+        // Create window from storyboard
+        let storyboard = NSStoryboard(name: "Main", bundle: nil)
+        if let windowController = storyboard.instantiateController(withIdentifier: "MainWindowController") as? NSWindowController {
+            mainWindowController = windowController
+            windowController.window?.restorationClass = nil
+            windowController.window?.isRestorable = false
+            windowController.window?.delegate = self
+            windowController.showWindow(nil)
+            NSApp.activate(ignoringOtherApps: true)
+            BackgroundModeManager.shared.setMainWindowVisible(true)
+        }
     }
     
 
@@ -130,16 +159,14 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
     
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        // This is called when user explicitly clicks the app icon (dock, Finder, etc.)
+        // ALWAYS show window on explicit user action - this is required behavior
         if !flag {
-            if let window = NSApplication.shared.windows.first {
-                window.makeKeyAndOrderFront(nil)
-                NSApp.activate(ignoringOtherApps: true)
-                BackgroundModeManager.shared.setMainWindowVisible(true)
-            }
+            NSApp.setActivationPolicy(.regular)
+            showMainWindowInternal()
         }
         return true
     }
-    
     
     private func setupWindowMenu() {
         guard let windowMenu = NSApp.mainMenu?.item(withTitle: "Window")?.submenu else {
@@ -173,10 +200,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
     
     @objc private func showMainWindow() {
-        if let window = NSApplication.shared.windows.first {
-            window.makeKeyAndOrderFront(nil)
-            NSApp.activate(ignoringOtherApps: true)
-        }
+        NSApp.setActivationPolicy(.regular)
+        showMainWindowInternal()
     }
 }
 

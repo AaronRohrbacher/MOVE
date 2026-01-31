@@ -5,6 +5,7 @@ class LayoutTableCellView: NSTableCellView {
     static let infoFieldTag = 9002
     static let updateButtonTag = 9003
     static let statusFieldTag = 9004
+    static let detailsFieldTag = 9005
 
     @IBOutlet weak var titleField: NSTextField? {
         didSet { textField = titleField }
@@ -12,12 +13,14 @@ class LayoutTableCellView: NSTableCellView {
     @IBOutlet weak var infoField: NSTextField?
     @IBOutlet weak var updateButton: NSButton?
     @IBOutlet weak var statusField: NSTextField?
+    var detailsField: NSTextField?
 
     override func awakeFromNib() {
         super.awakeFromNib()
         resolveFallbackOutlets()
         setupUpdateButton()
         setupLayoutPriorities()
+        setupDetailsField()
     }
     
     private func setupLayoutPriorities() {
@@ -28,12 +31,47 @@ class LayoutTableCellView: NSTableCellView {
         updateButton?.setContentHuggingPriority(NSLayoutConstraint.Priority(1000), for: .horizontal)
         updateButton?.setContentCompressionResistancePriority(NSLayoutConstraint.Priority(1000), for: .horizontal)
     }
+    
+    private func setupDetailsField() {
+        if detailsField == nil {
+            let details = NSTextField(labelWithString: "")
+            details.font = NSFont.systemFont(ofSize: 9)
+            details.textColor = NSColor.secondaryLabelColor
+            details.translatesAutoresizingMaskIntoConstraints = false
+            details.tag = Self.detailsFieldTag
+            details.lineBreakMode = .byTruncatingTail
+            details.maximumNumberOfLines = 2
+            addSubview(details)
+            
+            NSLayoutConstraint.activate([
+                details.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
+                details.trailingAnchor.constraint(lessThanOrEqualTo: updateButton?.leadingAnchor ?? trailingAnchor, constant: -8),
+                details.topAnchor.constraint(equalTo: infoField?.bottomAnchor ?? titleField?.bottomAnchor ?? topAnchor, constant: 2)
+            ])
+            
+            detailsField = details
+        }
+    }
 
-    func configure(title: String, info: String, row: Int, target: AnyObject?, updateAction: Selector?) {
+    func configure(title: String, info: String, details: String? = nil, tooltip: String? = nil, row: Int, target: AnyObject?, updateAction: Selector?) {
         resolveFallbackOutlets()
         setupLayoutPriorities()
+        setupDetailsField()
+        
         titleField?.stringValue = title
         infoField?.stringValue = info
+        
+        if let detailText = details, !detailText.isEmpty {
+            detailsField?.stringValue = detailText
+            detailsField?.isHidden = false
+        } else {
+            detailsField?.stringValue = ""
+            detailsField?.isHidden = true
+        }
+        
+        if let tooltipText = tooltip {
+            self.toolTip = tooltipText
+        }
         
         if let button = updateButton {
             button.tag = row
@@ -91,7 +129,7 @@ class LayoutTableCellView: NSTableCellView {
         }
     }
     
-
+    
     private func resolveFallbackOutlets() {
         if titleField == nil {
             titleField = viewWithTag(Self.titleFieldTag) as? NSTextField
@@ -108,6 +146,8 @@ class LayoutTableCellView: NSTableCellView {
         if statusField == nil {
             statusField = viewWithTag(Self.statusFieldTag) as? NSTextField
         }
+        if detailsField == nil {
+            detailsField = viewWithTag(Self.detailsFieldTag) as? NSTextField
+        }
     }
 }
-
